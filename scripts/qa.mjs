@@ -102,6 +102,18 @@ if (part === 'flows') {
       ok(await soon(p, () => document.querySelector('.header.is-over')), 'header not clear over the film'); await p.evaluate(() => scrollTo(0, 1800)); ok(await soon(p, () => !document.querySelector('.header.is-over')), 'header stays clear over white')
     }))
   }
+  const story = async () => { // the hours before: covered until reached, uncovered once, never left covered
+    await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
+      const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); watch(p, `story ${width}`)
+      const done = () => soon(p, () => [...document.querySelectorAll('.hours .frame')].every((f) => !f.matches('.is-waiting') && getComputedStyle(f.querySelector('figcaption')).opacity === '1'))
+      await p.goto(U); ok(await soon(p, () => document.querySelectorAll('.hours .is-waiting').length === 4), `story not ready to reveal at ${width}`)
+      const end = await p.evaluate(() => document.querySelector('.hours').getBoundingClientRect().bottom + scrollY)
+      for (let y = 0; y < end; y += 300) { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(60) } ok(await done(), `story stays covered at ${width}`)
+      await p.goto(`${U}/work`); await p.goto(U); await soon(p, () => document.querySelector('.hours .is-waiting')); await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await done(), `story stays covered when jumped past at ${width}`)
+      for (let y = end; y > 0; y -= 300) { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(60) } ok(await done(), `story stays covered when reached from below at ${width}`)
+    }))
+    const c = await b.newContext({ reducedMotion: 'reduce' }), p = await c.newPage(); await p.goto(U); await p.waitForTimeout(500); ok(!(await p.$('.hours .is-waiting')), 'story covered with reduced motion')
+  }
   const share = async () => {
     const c = await b.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] }), p = await c.newPage(); watch(p, 'share')
     for (const r of ['/work/jenish-maully', '/services/weddings']) { await p.goto(U + r); await p.click('.share'); ok(await soon(p, () => document.querySelector('.share').textContent === 'Link copied'), `share on ${r}`); ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith(r), `wrong link copied on ${r}`) }
@@ -136,7 +148,7 @@ if (part === 'flows') {
     await p.evaluate(() => scrollTo(0, 1200)); ok(await bar(true), 'action bar hidden'); ok(/for=pre-wedding/.test(await p.getAttribute('.actionbar a', 'href')), 'action bar forgets the service')
     await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await bar(false), 'action bar covers the footer')
   }
-  await Promise.all([film(), photos(), form()]); await Promise.all([small(), phone(), hero(), share()])
+  await Promise.all([film(), photos(), form()]); await Promise.all([small(), phone(), hero(), story(), share()])
 }
 if (part === 'fallback') {
   const noJs = async () => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); for (const r of routes.slice(0, -1)) { await p.goto(U + r); ok((await p.innerText('main')).length > 80, `${r} empty without JavaScript`) } }

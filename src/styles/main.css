@@ -124,6 +124,15 @@ button { cursor: pointer; }
 @media (max-width: 759px) { .hours > .frame > div { height: 108vw; } .frames .taken { display: none; } }
 @media (min-width: 760px) { .hours-head { grid-template-columns: 7fr 5fr; align-items: end; } .frames { display: flex; gap: clamp(1rem, 2.2vw, 2.25rem); } .frames > .frame { flex: var(--ar) 1 0; min-width: 0; margin: 0 !important; } .frames > .frame figcaption { padding-inline: 0; } }
 
+/* The story uncovers in time order: a black cover slides off each photograph, then its time and words follow. */
+.frame:is(.is-waiting, .is-shown) > div::before { content: ''; position: absolute; z-index: 1; inset: -1px; background: var(--bg); transform-origin: bottom; }
+.frame.is-waiting figcaption { opacity: 0; }
+.frame.is-shown > div::before { animation: uncover .8s cubic-bezier(.35, .1, .15, 1) var(--wait, 0s) both; }
+.frame.is-shown figcaption { animation: rise .5s var(--ease) calc(var(--wait, 0s) + .4s) both; }
+@keyframes uncover { to { transform: scaleY(0); } }
+.frames > :nth-child(3) { --wait: .16s; }
+@media (min-width: 760px) { .frames > :nth-child(2) { --wait: .16s; } .frames > :nth-child(3) { --wait: .32s; } }
+
 /* One occasion, made four ways */
 .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; }
 .ways > :first-child { grid-column: 1 / -1; }

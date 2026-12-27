@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Photo from '../components/Photo.jsx'
 import { FilmCard, HeroFilm, Upright } from '../components/Film.jsx'
@@ -9,6 +10,7 @@ import { steps } from '../data/studio.js'
 import { hours, reasons } from '../data/story.js'
 import { site } from '../data/site.js'
 import { getFilm, getPhoto, ratio } from '../lib/photos.js'
+import { useReveal } from '../lib/reveal.js'
 
 const Frame = ({ f, sizes }) => (
   <figure className="frame" style={{ '--ar': ratio(getPhoto(f.photo)) }}>
@@ -21,6 +23,8 @@ const Frame = ({ f, sizes }) => (
 // what would I get, how does it go, what do you work with, why you. The footer then asks for the date.
 export default function Home() {
   const [first, ...rest] = hours.frames
+  const story = useRef(null)
+  useReveal(story, '.frame')
   const others = ['sumeet-riya', 'vijay-minakshi', 'rahul-daksha'].map((s) => projects.find((p) => p.slug === s))
   return (
     <>
@@ -43,7 +47,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hours dark" aria-labelledby="hours">
+      <section ref={story} className="hours dark" aria-labelledby="hours">
         <Frame f={first} sizes="(min-width: 760px) 100vw, 190vw" />
         <div className="hours-head"><h2 id="hours">The hours before</h2><p className="lede">Nothing has started yet, and there is already plenty to notice. One afternoon, by the camera’s own clock.</p></div>
         <div className="frames">{rest.map((f) => <Frame key={f.photo} f={f} sizes={ratio(getPhoto(f.photo)) > 1 ? '(min-width: 760px) 50vw, 100vw' : '(min-width: 760px) 23vw, 50vw'} />)}</div>

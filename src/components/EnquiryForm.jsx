@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { collections } from '../data/collections.js'
+import { collections, groups } from '../data/collections.js'
 import { site, whatsappLink } from '../data/site.js'
 
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) }
@@ -51,7 +51,7 @@ export default function EnquiryForm({ onValues }) {
     const found = Object.fromEntries(Object.entries(rules).map(([k, f]) => [k, f(values[k])]).filter(([, m]) => m))
     setErrors(found)
     const firstBad = Object.keys(found)[0]
-    if (firstBad) { const el = form.current.elements[firstBad]; return (el[0] || el).focus() }
+    if (firstBad) { const el = form.current.elements[firstBad]; return (el.length && !el.options ? [...el].find((x) => x.offsetParent) : el).focus() }
     const t = compose(values)
     setText(t); setCopied('')
     // Instagram's and Facebook's own browsers block new windows, so there the page itself hands over to WhatsApp.
@@ -70,8 +70,14 @@ export default function EnquiryForm({ onValues }) {
   return (
     <form ref={form} className="enquiry" onSubmit={submit} noValidate>
       <fieldset className={`field choices ${errors.type ? 'has-error' : ''}`} aria-describedby={errors.type ? 'type-error' : undefined}>
-        <legend>What is the occasion?</legend>
-        <div>{[...collections.map((c) => c.enquiry), 'Something else'].map((t) => (
+        <legend id="type-label">What is the occasion?</legend>
+        {/* Phones get a dropdown, wider screens get buttons. The stylesheet shows one and hides the other. */}
+        <select className="choices-menu" name="type" value={values.type} onChange={set} aria-labelledby="type-label" aria-invalid={!!errors.type} aria-describedby={errors.type ? 'type-error' : undefined}>
+          <option value="" disabled>Choose one</option>
+          {groups.map((g) => <optgroup key={g.id} label={g.name}>{g.services.map((c) => <option key={c.slug}>{c.enquiry}</option>)}</optgroup>)}
+          <option>Something else</option>
+        </select>
+        <div className="choices-buttons">{[...collections.map((c) => c.enquiry), 'Something else'].map((t) => (
           <label key={t}><input type="radio" name="type" value={t} checked={values.type === t} onChange={set} /><span>{t}</span></label>
         ))}</div>
         {errors.type && <p className="error" id="type-error">{errors.type}</p>}

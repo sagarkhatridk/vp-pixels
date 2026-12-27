@@ -57,6 +57,7 @@ function Footer() {
         {groups.map((g) => <nav key={g.id} className="footer-services" aria-label={g.name}><strong>{g.name}</strong>{g.services.map((c) => <Link key={c.slug} to={servicePath(c)}>{c.name}</Link>)}</nav>)}
         <nav aria-label="Studio"><strong>Studio</strong><NavItems /></nav>
       </div>
+      <p className="credit">Developed by <a href="https://www.actoelevate.com" target="_blank" rel="noopener">ActoElevate</a></p>
     </footer>
   )
 }

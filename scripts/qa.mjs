@@ -71,7 +71,7 @@ if (part === 'flows') {
   const form = async () => {
     const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(); watch(p, 'form')
     await c.route('**://wa.me/**', (r) => r.fulfill({ body: 'stub' }))
-    await p.goto(`${U}/contact`); await p.click('.enquiry .button'); ok(await p.locator('.error').count() === 3, 'errors for occasion, place and name'); ok(await p.evaluate(() => document.activeElement.name) === 'type', 'focus on first error')
+    await p.goto(`${U}/contact`); ok(await p.isVisible('.choices-buttons') && !(await p.isVisible('.choices-menu')), 'computer does not show the buttons'); await p.click('.enquiry .button'); ok(await p.locator('.error').count() === 3, 'errors for occasion, place and name'); ok(await p.evaluate(() => document.activeElement.name) === 'type', 'focus on first error')
     await p.goto(`${U}/contact?for=engagements`); ok(await p.isChecked('input[value="Engagement or roka"]'), 'occasion not prefilled')
     await p.fill('#name', 'Test Person'); await p.fill('#place', 'Vastrapur & Bopal'); await p.fill('#date', '2020-01-01'); await p.click('.enquiry .button'); ok(await p.locator('#date-error').count() === 1, 'past date accepted')
     await p.fill('#date', '2099-02-10'); await p.fill('#message', 'Line one\nLine two?'); await p.getByLabel('Film', { exact: true }).check(); await p.getByLabel('Album', { exact: true }).check()
@@ -123,6 +123,13 @@ if (part === 'flows') {
     await p.goto(`${U}/services/pre-wedding`); await p.locator('.print').first().tap(); await p.waitForSelector('.viewer[open]')
     await p.goBack(); ok(await soon(p, () => !document.querySelector('.viewer') && !location.search && document.querySelector('h1')), 'Back did not close the viewer')
     const bar = (on) => soon(p, (on) => (document.querySelector('.actionbar').getBoundingClientRect().bottom <= innerHeight + 1) === on, on)
+    // the occasion is a dropdown on phones
+    await c.route('**://wa.me/**', (r) => r.fulfill({ body: 'stub' })); await p.goto(`${U}/contact?for=weddings`)
+    ok(await p.isVisible('.choices-menu') && !(await p.isVisible('.choices-buttons')), 'phone does not show the dropdown'); ok(await soon(p, () => document.querySelector('.choices-menu').value === 'Wedding'), 'dropdown not prefilled')
+    await p.goto(`${U}/contact`); await p.tap('.enquiry .button'); ok(await p.evaluate(() => document.activeElement.className === 'choices-menu'), 'first error does not focus the dropdown')
+    await p.selectOption('.choices-menu', 'Corporate event'); await p.fill('#place', 'Vastrapur'); await p.fill('#name', 'Test Person')
+    const [pop] = await Promise.all([c.waitForEvent('page'), p.tap('.enquiry .button')]); await pop.waitForURL('**wa.me**'); ok(/For: Corporate event/.test(new URL(pop.url()).searchParams.get('text')), 'dropdown choice missing from the message'); await pop.close(); await p.bringToFront()
+    ok(await p.getAttribute('.credit a', 'href') === 'https://www.actoelevate.com', 'credit link'); await p.goto(`${U}/services/pre-wedding`)
     await p.evaluate(() => scrollTo(0, 1200)); ok(await bar(true), 'action bar hidden'); ok(/for=pre-wedding/.test(await p.getAttribute('.actionbar a', 'href')), 'action bar forgets the service')
     await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await bar(false), 'action bar covers the footer')
   }

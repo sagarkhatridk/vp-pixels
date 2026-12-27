@@ -1,0 +1,134 @@
+// Uses the installed Edge, because Playwright's own browser cannot play H.264 films (QA_CHANNEL=chrome to change).
+// npm run qa            all parts, two at a time  (serve the build first: npm run preview)
+// npm run qa -- layout  one part: layout | a11y | flows | fallback
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+const U = process.env.QA_URL || 'http://127.0.0.1:4181', part = process.argv[2]
+if (!part) {
+  // Two at a time, so the browsers do not starve each other.
+  const run = (p) => new Promise((r) => spawn(process.execPath, ['scripts/qa.mjs', p], { stdio: 'inherit' }).on('exit', r)), codes = []
+  for (const pair of [['layout', 'a11y'], ['fallback', 'flows']]) codes.push(...await Promise.all(pair.map(run)))
+  process.exit(codes.some(Boolean) ? 1 : 0)
+}
+const routes = ['/', '/services', '/approach', '/work', '/contact', ...['weddings', 'pre-wedding', 'engagements', 'haldi-sangeet', 'maternity-baby', 'portraits'].map((s) => `/services/${s}`), ...['sumeet-riya', 'rahul-daksha', 'jenish-maully', 'bhuvan-nisha', 'vijay-minakshi', 'khushi-gaurav', 'harshita-dhiraj'].map((s) => `/work/${s}`), '/nothing-here']
+let pass = 0; const fails = []
+const ok = (c, m) => { c ? pass++ : fails.push(m) }
+const b = await chromium.launch({ channel: process.env.QA_CHANNEL || 'msedge' })
+const watch = (p, name) => { p.on('pageerror', (e) => fails.push(`${name}: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) fails.push(`${name}: ${m.text()}`) }) }
+
+if (part === 'layout') {
+  await Promise.all([[360, 375, 390, 430], [768, 1024], [1280, 1440, 1920]].map(async (ws) => {
+    const p = await b.newPage(); watch(p, `width ${ws}`)
+    for (const r of routes) {
+      await p.setViewportSize({ width: ws[0], height: 820 }); await p.goto(U + r)
+      for (const w of ws) {
+        await p.setViewportSize({ width: w, height: 820 })
+        const m = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, wide: [...document.querySelectorAll('main h1,main h2,main p,main button,main a')].filter((e) => !e.closest('.album-pages,dialog') && e.getBoundingClientRect().right > innerWidth + 1).length,
+          small: innerWidth < 760 ? [...document.querySelectorAll('a,button,input,select')].filter((e) => { const x = e.getBoundingClientRect(); return x.width && !e.closest('p,.choices') && e.type !== 'hidden' && x.height < 39.5 }).map((e) => e.textContent) : [], tiny: [...document.querySelectorAll('p,a,button,span,li,dd')].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 14.5).length, h1: document.querySelectorAll('h1').length }))
+        ok(m.over <= 0 && !m.wide, `${r} at ${w}: sideways overflow ${JSON.stringify(m)}`); ok(!m.small.length, `${r} at ${w}: small touch targets ${m.small}`)
+        ok(!m.tiny, `${r} at ${w}: tiny text`); ok(m.h1 === 1, `${r}: ${m.h1} h1`)
+      }
+    }
+  }))
+}
+if (part === 'a11y') {
+  const axe = fs.readFileSync('node_modules/axe-core/axe.min.js', 'utf8')
+  await Promise.all([1280, 390].map(async (w) => {
+    const c = await b.newContext({ viewport: { width: w, height: 820 }, reducedMotion: 'reduce' }), p = await c.newPage(); watch(p, `axe ${w}`)
+    const run = async (n) => { await p.evaluate(axe); const v = await p.evaluate(() => axe.run().then((r) => r.violations.map((x) => `${x.id} ×${x.nodes.length} ${x.nodes[0].target} ${x.nodes[0].any[0]?.message ?? ''}`))); ok(!v.length, `axe ${n} ${w}: ${v.join(' | ')}`) }
+    for (const r of routes) { await p.goto(U + r); await run(r) }
+    await p.goto(`${U}/services/weddings?photo=wedding-gaze`); await p.waitForSelector('.viewer[open]'); await run('viewer')
+    await p.goto(`${U}/work/bhuvan-nisha?film=bhuvan-nisha`); await p.waitForSelector('.player[open]'); await run('player')
+    await p.goto(`${U}/contact`); await p.click('.enquiry .button'); await run('form errors')
+    if (w === 390) { await p.goto(U); await p.click('.header > .menu-button'); await run('menu') }
+  }))
+}
+const soon = (p, f, arg, timeout = 8000) => p.waitForFunction(f, arg, { timeout }).then(() => true, () => false)
+if (part === 'flows') {
+  const film = async () => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); watch(p, 'film')
+    await p.goto(U); const card = p.locator('.film-card').first(), title = await card.locator('strong').textContent()
+    await card.hover(); ok(await soon(p, () => !document.querySelector('.film-card video').paused), 'preview does not play on hover')
+    await card.click(); ok(await p.waitForSelector('.player[open]', { timeout: 15000 }).then(() => 1, () => 0), 'film does not open'); ok(await p.textContent('.player-bar strong') === title, 'another film opened')
+    ok(await soon(p, () => { const v = document.querySelector('.player video'); return !v.paused && v.currentTime > 0.2 }, null, 15000), 'film does not play')
+    await p.click('.player-bar button:has-text("Next film")'); ok(await soon(p, (t) => document.querySelector('.player-bar strong').textContent !== t, title), 'Next film did nothing')
+    await p.keyboard.press('Escape'); ok(await soon(p, () => !document.querySelector('.player') && !location.search), 'player did not close')
+    ok(await soon(p, () => document.activeElement.className === 'film-card'), 'focus not returned to the film')
+  }
+  const photos = async () => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); watch(p, 'photos')
+    await p.goto(`${U}/services/weddings`); ok(await p.locator('.print').count() === 6, 'weddings does not start with six photographs')
+    await p.click('.more'); ok(await soon(p, () => document.querySelectorAll('.print').length === 16), 'Show all does not show all')
+    const thumb = p.locator('.print').nth(1); await thumb.focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.viewer[open]')
+    const at = (n) => soon(p, (n) => document.querySelector('.viewer-bar p span')?.textContent === n, n)
+    ok(await at('2 of 16'), 'viewer opened on the wrong photograph'); await p.waitForTimeout(500)
+    await p.keyboard.press('ArrowRight'); ok(await at('3 of 16'), 'right arrow'); await p.keyboard.press('ArrowLeft'); ok(await at('2 of 16'), 'left arrow')
+    await p.keyboard.press('Escape'); ok(await soon(p, () => !document.querySelector('.viewer') && !location.search), 'Escape did not close'); ok(await soon(p, () => document.activeElement === document.querySelectorAll('.print')[1]), 'focus not returned to the photograph')
+    await p.goto(`${U}/services/weddings?photo=wedding-umbrella`); ok(await p.waitForSelector('.viewer[open]', { timeout: 8000 }).then(() => 1, () => 0), 'a shared link to a later photograph does not open')
+    await p.goto(`${U}/services/weddings`); await p.click('.onward a'); await p.waitForURL('**/services/pre-wedding'); ok(await soon(p, () => scrollY === 0 && document.querySelector('h1').textContent === 'Pre-wedding'), 'next service not at the top'); ok(/^Pre-wedding/.test(await p.title()), 'title not updated')
+  }
+  const form = async () => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(); watch(p, 'form')
+    await c.route('**://wa.me/**', (r) => r.fulfill({ body: 'stub' }))
+    await p.goto(`${U}/contact`); await p.click('.enquiry .button'); ok(await p.locator('.error').count() === 3, 'errors for occasion, place and name'); ok(await p.evaluate(() => document.activeElement.name) === 'type', 'focus on first error')
+    await p.goto(`${U}/contact?for=engagements`); ok(await p.isChecked('input[value="Engagement or roka"]'), 'occasion not prefilled')
+    await p.fill('#name', 'Test Person'); await p.fill('#place', 'Vastrapur & Bopal'); await p.fill('#date', '2020-01-01'); await p.click('.enquiry .button'); ok(await p.locator('#date-error').count() === 1, 'past date accepted')
+    await p.fill('#date', '2099-02-10'); await p.fill('#message', 'Line one\nLine two?'); await p.getByLabel('Film', { exact: true }).check(); await p.getByLabel('Album', { exact: true }).check()
+    ok(await p.textContent('h1') === 'Is 10 February free?', `headline: ${await p.textContent('h1')}`)
+    const [pop] = await Promise.all([c.waitForEvent('page'), p.click('.enquiry .button')]); await pop.waitForURL('**wa.me**')
+    const u = new URL(pop.url()), t = u.searchParams.get('text'); ok(u.pathname === '/917046344161', 'wrong number')
+    ok(['Test Person', 'Engagement or roka', '10 February 2099', 'Vastrapur & Bopal', 'Needed: Film, Album', 'Line one\nLine two?'].every((x) => t.includes(x)), `message: ${t}`)
+    ok(!/thank|received|sent!/i.test(await p.textContent('.handover')), 'claims to be sent')
+    await p.goto(`${U}/services/maternity-baby`); await p.fill('#ask-date', '2099-12-05'); await p.click('.ask-date .button'); await p.waitForURL('**/contact?**')
+    ok(await soon(p, () => document.querySelector('#date').value === '2099-12-05' && document.querySelector('input[value="Maternity or baby shoot"]').checked), 'date and service do not carry over')
+    await p.goto(`${U}/contact?date=nonsense`); ok(await p.inputValue('#date') === '', 'a bad date in the address is accepted')
+    await p.goto(`${U}/services/haldi-sangeet`); ok(/haldi or sangeet/.test(decodeURIComponent(await p.getAttribute('.ask-date a', 'href'))), 'WhatsApp message does not name the service')
+  }
+  const small = async () => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); watch(p, 'small things')
+    await p.goto(U); await p.locator('.questions summary').first().click(); ok(await p.locator('.questions details').first().locator('p').isVisible(), 'question does not open')
+    for (const i of [0, 1, 2]) { await p.hover(`.annotated li:nth-child(${i + 1})`); ok(await soon(p, (i) => { const x = [...document.querySelectorAll('.point')]; return x[i].classList.contains('is-on') && x.filter((e) => e.classList.contains('is-on')).length === 1 }, i), `note ${i + 1} does not mark its place`) }
+    await p.evaluate(() => scrollTo(0, 0)); for (let i = 0; i < 4; i++) await p.mouse.wheel(0, 400); ok(await soon(p, () => document.querySelector('.header.is-away')), 'header does not step aside'); await p.mouse.wheel(0, -200); ok(await soon(p, () => !document.querySelector('.header.is-away')), 'header does not return')
+  }
+  const phone = async () => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await c.newPage(); watch(p, 'phone')
+    await p.goto(U); ok(await p.evaluate(() => document.querySelector('.hero .button').getBoundingClientRect().bottom < innerHeight * 0.75), 'no enquiry button on the first screen')
+    await p.tap('.header > .menu-button'); await p.tap('.menu a:has-text("Services")'); await p.waitForURL('**/services'); ok(!(await p.$('.menu[open]')), 'menu stayed open')
+    await p.goto(`${U}/services/pre-wedding`); await p.locator('.print').first().scrollIntoViewIfNeeded(); await p.locator('.print').first().tap(); await p.waitForSelector('.viewer[open]'); await p.waitForTimeout(600)
+    const cdp = await c.newCDPSession(p), touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y: 380 }] })
+    await touch('touchStart', 320); for (const x of [280, 220, 150]) await touch('touchMove', x); await touch('touchEnd')
+    ok(await soon(p, () => document.querySelector('.viewer-bar p span').textContent.startsWith('2 of')), 'swipe did not advance')
+    await p.goBack(); ok(await soon(p, () => !document.querySelector('.viewer') && !location.search && document.querySelector('h1')), 'Back did not close the viewer')
+    const bar = (on) => soon(p, (on) => (document.querySelector('.actionbar').getBoundingClientRect().bottom <= innerHeight + 1) === on, on)
+    await p.evaluate(() => scrollTo(0, 1200)); ok(await bar(true), 'action bar hidden'); ok(/for=pre-wedding/.test(await p.getAttribute('.actionbar a', 'href')), 'action bar forgets the service')
+    await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await bar(false), 'action bar covers the footer')
+  }
+  await Promise.all([film(), photos(), form(), small(), phone()])
+}
+if (part === 'fallback') {
+  const noJs = async () => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); for (const r of routes.slice(0, -1)) { await p.goto(U + r); ok((await p.innerText('main')).length > 80, `${r} empty without JavaScript`) } }
+  const still = async () => {
+    const c = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }), p = await c.newPage(); watch(p, 'reduced motion'); const got = []; p.on('request', (r) => got.push(r.url()))
+    await p.goto(U); for (let y = 0; y < 7000; y += 500) { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(80) }
+    ok(!got.some((u) => /\.mp4/.test(u)), 'reduced motion still loads films')
+    await p.locator('.film-card').first().click(); await p.waitForSelector('.player[open]'); ok(await p.evaluate(() => document.querySelector('.player video').paused), 'player starts by itself under reduced motion')
+  }
+  const links = async () => {
+    const p = await b.newPage(), seen = new Set()
+    for (const r of routes.slice(0, -1)) { await p.goto(U + r); for (const h of await p.$$eval('a[href^="/"]', (a) => a.map((x) => x.getAttribute('href')))) seen.add(h) }
+    for (const h of seen) { const f = `dist${h.split(/[?#]/)[0].replace(/\/$/, '')}/index.html`; ok(fs.existsSync(f), `link to missing page ${h}`); const id = h.split('#')[1]; if (id) ok(fs.readFileSync(f, 'utf8').includes(`id="${id}"`), `link to missing place ${h}`) }
+  }
+  const opening = async () => { // the first screen always holds the headline and the enquiry button
+    const p = await b.newPage()
+    for (const [w, h] of [[360, 640], [375, 667], [390, 664], [412, 915], [844, 390], [768, 1024], [1024, 768], [1366, 657], [1440, 900], [1920, 940]]) {
+      await p.setViewportSize({ width: w, height: h }); await p.goto(U)
+      const m = await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), h = r('.hero h1'), v = r('.hero-view'), l = r('.hero .lede'); return { foot: innerHeight - r('.hero .button').bottom, clear: v.top > h.bottom ? 1 : v.left - h.right, gap: l.top - h.bottom } })
+      ok((m.foot >= 0 || h < 500) && m.clear >= 0 && m.gap >= 8, `opening at ${w}x${h}: ${JSON.stringify(m)}`)
+    }
+  }
+  await Promise.all([noJs(), still(), links(), opening()])
+}
+await b.close()
+console.log(`${part}: ${pass} passed, ${fails.length} failed`); [...new Set(fails)].slice(0, 25).forEach((f) => console.log('  -', f.slice(0, 400)))
+process.exit(fails.length ? 1 : 0)

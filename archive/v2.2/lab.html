@@ -1,0 +1,8 @@
+<!doctype html><body style="margin:0;background:#b30f2a"><canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script type="module">
+import '@fontsource-variable/archivo/wdth.css'
+import {createStage} from '/src/gl/stage.js'
+await document.fonts.load('700 40px "Archivo Variable"')
+const s=createStage(document.getElementById('c'),{preserve:true});s.resize(innerWidth,innerHeight,1);
+window.shot=(f)=>s.render(0,f||{x:innerWidth/2,y:innerHeight/2,size:innerHeight});shot();window.ready=1
+</script>

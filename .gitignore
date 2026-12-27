@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-ssr
+qa
+assets-src/instagram
+
+# Client originals: 4.7 GB. The site never needs them to build or deploy, only npm run images / films / hero.
+assets-src/originals

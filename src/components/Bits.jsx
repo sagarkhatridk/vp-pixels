@@ -56,3 +56,5 @@ export const Questions = ({ list = questions }) => (
     ))}
   </div>
 )
+
+export const Cross = () => <svg viewBox="0 0 20 20" className="cross" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18" /></svg>

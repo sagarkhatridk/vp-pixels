@@ -111,7 +111,7 @@ if (part === 'flows') {
   const phone = async () => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await c.newPage(); watch(p, 'phone')
     await p.goto(U); ok(await soon(p, () => document.querySelector('.hero .button').getBoundingClientRect().bottom < innerHeight - 8), 'no enquiry button on the first screen')
-    await p.tap('.header > .menu-button'); await p.tap('.menu a:has-text("Services")'); await p.waitForURL('**/services'); ok(!(await p.$('.menu[open]')), 'menu stayed open')
+    ok(await p.evaluate(() => { const m = document.querySelector('.header > .menu-button'), r = m.getBoundingClientRect(); return m.getAttribute('aria-label') === 'Menu' && r.width >= 44 && r.height >= 44 }), 'menu icon has no name or is too small'); await p.tap('.header > .menu-button'); await p.tap('.menu [aria-label="Close menu"]'); ok(!(await p.$('.menu[open]')), 'cross does not close the menu'); await p.tap('.header > .menu-button'); await p.tap('.menu a:has-text("Services")'); await p.waitForURL('**/services'); ok(!(await p.$('.menu[open]')), 'menu stayed open')
     await p.goto(`${U}/services/pre-wedding`); await p.locator('.print').first().scrollIntoViewIfNeeded(); await p.locator('.print').first().tap(); await p.waitForSelector('.viewer[open]'); await p.waitForTimeout(600)
     const cdp = await c.newCDPSession(p), touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y: 380 }] })
     await touch('touchStart', 320); for (const x of [280, 220, 150]) await touch('touchMove', x); await touch('touchEnd')
@@ -125,9 +125,12 @@ if (part === 'flows') {
     const bar = (on) => soon(p, (on) => (document.querySelector('.actionbar').getBoundingClientRect().bottom <= innerHeight + 1) === on, on)
     // the occasion is a dropdown on phones
     await c.route('**://wa.me/**', (r) => r.fulfill({ body: 'stub' })); await p.goto(`${U}/contact?for=weddings`)
-    ok(await p.isVisible('.choices-menu') && !(await p.isVisible('.choices-buttons')), 'phone does not show the dropdown'); ok(await soon(p, () => document.querySelector('.choices-menu').value === 'Wedding'), 'dropdown not prefilled')
+    ok(await p.isVisible('.choices-menu') && !(await p.isVisible('.choices-buttons')), 'phone does not show the dropdown'); ok(await soon(p, () => document.querySelector('.choices-menu').textContent === 'Wedding'), 'dropdown not prefilled')
     await p.goto(`${U}/contact`); await p.tap('.enquiry .button'); ok(await p.evaluate(() => document.activeElement.className === 'choices-menu'), 'first error does not focus the dropdown')
-    await p.selectOption('.choices-menu', 'Corporate event'); await p.fill('#place', 'Vastrapur'); await p.fill('#name', 'Test Person')
+    await p.tap('.choices-menu'); ok(await p.isVisible('.sheet[open]'), 'occasion panel does not open'); await p.waitForTimeout(400)
+    ok(await p.evaluate(() => { const s = document.querySelector('.sheet'), r = s.getBoundingClientRect(); return s.scrollHeight <= s.clientHeight && Math.abs(r.bottom - innerHeight) < 1 && [...s.querySelectorAll('button')].every((x) => x.offsetHeight >= 44) }), 'occasions do not all fit, or are too small to tap')
+    await p.tap('.sheet-top button'); ok(!(await p.$('.sheet[open]')), 'occasion panel does not close'); await p.tap('.choices-menu'); await p.waitForTimeout(400); await p.touchscreen.tap(195, 20); ok(!(await p.$('.sheet[open]')), 'tapping outside does not close the panel')
+    await p.tap('.choices-menu'); await p.tap('.sheet button:has-text("Corporate event")'); ok(!(await p.$('.sheet[open]')) && await soon(p, () => document.querySelector('.choices-menu').textContent === 'Corporate event' && !document.querySelector('#type-error')), 'choosing an occasion does not work'); await p.fill('#place', 'Vastrapur'); await p.fill('#name', 'Test Person')
     const [pop] = await Promise.all([c.waitForEvent('page'), p.tap('.enquiry .button')]); await pop.waitForURL('**wa.me**'); ok(/For: Corporate event/.test(new URL(pop.url()).searchParams.get('text')), 'dropdown choice missing from the message'); await pop.close(); await p.bringToFront()
     ok(await p.getAttribute('.credit a', 'href') === 'https://www.actoelevate.com', 'credit link'); await p.goto(`${U}/services/pre-wedding`)
     await p.evaluate(() => scrollTo(0, 1200)); ok(await bar(true), 'action bar hidden'); ok(/for=pre-wedding/.test(await p.getAttribute('.actionbar a', 'href')), 'action bar forgets the service')

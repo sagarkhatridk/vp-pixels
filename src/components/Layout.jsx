@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom'
 import { collections, groups, servicePath } from '../data/collections.js'
 import { site, whatsappLink, enquiryText } from '../data/site.js'
 import { metaFor } from '../lib/meta.js'
-import { AskDate, Logo, usePath } from './Bits.jsx'
+import { AskDate, Logo, usePath, Cross } from './Bits.jsx'
 
 const nav = [['/', 'Home'], ['/services', 'Services'], ['/approach', 'How we work'], ['/work', 'Work'], ['/contact', 'Enquire']]
 const NavItems = ({ onClick }) => nav.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} onClick={onClick}>{label}</NavLink>)
@@ -27,11 +27,11 @@ function Header() {
     <header className={`header ${pathname === '/' ? 'header--home' : ''} ${over ? 'is-over' : ''} ${away ? 'is-away' : ''}`} onFocus={() => setAway(false)}>
       <Link to="/" className="brand" aria-label="VP PIXEL’S, home"><Logo /></Link>
       <nav className="nav" aria-label="Main"><NavItems /></nav>
-      <button type="button" className="menu-button" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>Menu</button>
+      <button type="button" className="menu-button icon-button" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current.showModal()}><svg viewBox="0 0 24 5" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2.5" /><circle cx="12" cy="2.5" r="2.5" /><circle cx="21.5" cy="2.5" r="2.5" /></svg></button>
       <dialog ref={menu} className="menu dark" aria-label="Menu">
         <div className="menu-top">
           <Link to="/" className="brand" aria-label="VP PIXEL’S, home" onClick={() => menu.current.close()}><Logo /></Link>
-          <button type="button" className="menu-button" onClick={() => menu.current.close()}>Close</button>
+          <button type="button" className="menu-button icon-button" aria-label="Close menu" onClick={() => menu.current.close()}><Cross /></button>
         </div>
         <nav aria-label="Menu"><NavItems onClick={() => menu.current.close()} /></nav>
         <p><a href={`tel:${site.phone}`}>{site.phoneLabel}</a><a href={site.instagram}>{site.instagramHandle}</a></p>

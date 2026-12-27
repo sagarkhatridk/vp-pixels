@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { collections, groups } from '../data/collections.js'
 import { site, whatsappLink } from '../data/site.js'
+import { Cross } from './Bits.jsx'
 
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) }
 const nice = (iso) => new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -30,7 +31,7 @@ export default function EnquiryForm({ onValues }) {
   const [errors, setErrors] = useState({})
   const [text, setText] = useState('')
   const [copied, setCopied] = useState('')
-  const form = useRef(null), next = useRef(null)
+  const form = useRef(null), sheet = useRef(null), opener = useRef(null), next = useRef(null)
   const [min, setMin] = useState()
   useEffect(() => {
     setMin(today())
@@ -46,12 +47,14 @@ export default function EnquiryForm({ onValues }) {
     setValues((v) => ({ ...v, [name]: value })); setText('')
     if (errors[name]) setErrors((x) => ({ ...x, [name]: rules[name]?.(value) }))
   }
+  const pick = (value) => { set({ target: { name: 'type', value } }); sheet.current.close(); opener.current.focus({ preventScroll: true }) }
+  const option = (t) => <button key={t} type="button" aria-pressed={values.type === t} onClick={() => pick(t)}>{t}</button>
   const submit = (e) => {
     e.preventDefault()
     const found = Object.fromEntries(Object.entries(rules).map(([k, f]) => [k, f(values[k])]).filter(([, m]) => m))
     setErrors(found)
     const firstBad = Object.keys(found)[0]
-    if (firstBad) { const el = form.current.elements[firstBad]; return (el.length && !el.options ? [...el].find((x) => x.offsetParent) : el).focus() }
+    if (firstBad) { const el = form.current.elements[firstBad]; return (el.length ? [...el].find((x) => x.offsetParent) : el).focus() }
     const t = compose(values)
     setText(t); setCopied('')
     // Instagram's and Facebook's own browsers block new windows, so there the page itself hands over to WhatsApp.
@@ -71,12 +74,22 @@ export default function EnquiryForm({ onValues }) {
     <form ref={form} className="enquiry" onSubmit={submit} noValidate>
       <fieldset className={`field choices ${errors.type ? 'has-error' : ''}`} aria-describedby={errors.type ? 'type-error' : undefined}>
         <legend id="type-label">What is the occasion?</legend>
-        {/* Phones get a dropdown, wider screens get buttons. The stylesheet shows one and hides the other. */}
-        <select className="choices-menu" name="type" value={values.type} onChange={set} aria-labelledby="type-label" aria-invalid={!!errors.type} aria-describedby={errors.type ? 'type-error' : undefined}>
-          <option value="" disabled>Choose one</option>
-          {groups.map((g) => <optgroup key={g.id} label={g.name}>{g.services.map((c) => <option key={c.slug}>{c.enquiry}</option>)}</optgroup>)}
-          <option>Something else</option>
-        </select>
+        {/* Phones get a panel that slides up, wider screens get buttons. The stylesheet shows one and hides the other. */}
+        <button ref={opener} type="button" name="type" className="choices-menu" aria-haspopup="dialog" aria-labelledby="type-label type-value" aria-describedby={errors.type ? 'type-error' : undefined} onClick={() => sheet.current.showModal()}>
+          <span id="type-value">{values.type || 'Choose one'}</span>
+        </button>
+        <dialog ref={sheet} className="sheet" aria-labelledby="sheet-title" onClick={(e) => { if (e.target === e.currentTarget) sheet.current.close() }}>
+          <div className="sheet-in">
+            <div className="sheet-top"><h2 id="sheet-title">What is the occasion?</h2><button type="button" className="icon-button" aria-label="Close" onClick={() => sheet.current.close()}><Cross /></button></div>
+            {groups.map((g) => (
+              <div key={g.id} role="group" aria-labelledby={`sheet-${g.id}`}>
+                <h3 id={`sheet-${g.id}`}>{g.name}</h3>
+                <div className="sheet-options">{g.services.map((c) => option(c.enquiry))}</div>
+              </div>
+            ))}
+            <div className="sheet-options">{option('Something else')}</div>
+          </div>
+        </dialog>
         <div className="choices-buttons">{[...collections.map((c) => c.enquiry), 'Something else'].map((t) => (
           <label key={t}><input type="radio" name="type" value={t} checked={values.type === t} onChange={set} /><span>{t}</span></label>
         ))}</div>

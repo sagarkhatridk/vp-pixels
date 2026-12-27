@@ -14,7 +14,9 @@ const run = (args) => new Promise((ok, no) => {
   p.stderr.on('data', (d) => (err += d)); p.on('error', no); p.on('close', (c) => (c ? no(new Error(err.slice(-600))) : ok()))
 })
 const source = (f) => (f.file ? `assets-src/originals/videos/${f.file}` : `${SRC}/${f.code}.mp4`)
-const upright = (f) => [f.turn && 'transpose=2', f.crop && `crop=${f.crop}`, !f.file && 'crop=iw-14:ih-10' /* hairline borders */].filter(Boolean)
+// Some exports carry no colour label. They are HD (bt709) like the rest; without this, reds turn pink.
+const HD = 'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709'
+const upright = (f) => [HD, f.turn && 'transpose=2', f.crop && `crop=${f.crop}`, !f.file && 'crop=iw-14:ih-10' /* hairline borders */].filter(Boolean)
 
 // Joins [start, length] shots of one film into a silent file of exactly w × h.
 async function join(f, shots, w, h, out, { crf, max, fps = 25 }) {
@@ -23,7 +25,7 @@ async function join(f, shots, w, h, out, { crf, max, fps = 25 }) {
   await run([...inputs, '-filter_complex', `${parts.join(';')};${shots.map((_, i) => `[v${i}]`).join('')}concat=n=${shots.length}:v=1[v]`, '-map', '[v]', '-an',
     '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', crf, '-maxrate', max, '-bufsize', parseInt(max) * 2 + 'k', '-g', 50, '-movflags', '+faststart', '-threads', 3, out])
 }
-const still = (f, at, out) => run(['-ss', at, '-i', source(f), '-frames:v', 1, ...(upright(f).length ? ['-vf', upright(f).join(',')] : []), '-q:v', 2, out])
+const still = (f, at, out) => run(['-ss', at, '-i', source(f), '-frames:v', 1, '-vf', [...upright(f), 'scale=out_color_matrix=bt601:out_range=pc', 'format=yuvj420p'].join(','), '-q:v', 2, out])
 
 await fs.mkdir(OUT, { recursive: true })
 const jobs = [], want = (id, file) => (only ? only === id : !existsSync(file))

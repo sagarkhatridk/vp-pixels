@@ -97,7 +97,7 @@ if (part === 'flows') {
       const v = () => p.evaluate(() => { const v = document.querySelector('.hero video'); return { on: !v.paused, src: v.currentSrc } })
       ok(await soon(p, () => { const v = document.querySelector('.hero video'); return !v.paused && v.currentTime > 0.1 }, null, 15000), `opening film does not start at ${w}`)
       ok((await v()).src.endsWith(`/${file}`), `wrong opening film at ${w}: ${(await v()).src}`)
-      await p.click('.hero-toggle'); ok(!(await v()).on && await p.textContent('.hero-toggle') === 'Play film', 'opening film cannot be paused')
+      await p.click('.hero-toggle'); ok(await soon(p, () => document.querySelector('.hero video').paused && document.querySelector('.hero-toggle').textContent === 'Play film'), 'opening film cannot be paused')
       await p.evaluate(() => scrollTo(0, 2500)); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(500); ok(!(await v()).on, 'opening film restarts after being paused')
       ok(await soon(p, () => document.querySelector('.header.is-over')), 'header not clear over the film'); await p.evaluate(() => scrollTo(0, 1800)); ok(await soon(p, () => !document.querySelector('.header.is-over')), 'header stays clear over white')
     }))

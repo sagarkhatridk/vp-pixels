@@ -35,7 +35,7 @@ A service without a `cover` is listed in words only. Add a `cover` and at least 
 2. In `src/data/photos.js`, add a line or edit one: `id`, `file` (the original's name), `in` (one or more services), `alt`, `focus` (where the face is, as fractions from the top left).
 3. `npm run images`, then `npm run build`.
 
-Entries with `from` instead of `file` are still Instagram copies (720 to 1440 px) from `assets-src/photos/`. To upgrade one, add the original and swap `from` for `file`.
+Entries with `still` are 1920 × 1080 frames taken from an original film, saved in `assets-src/photos/`. Entries with `from` instead of `file` are still Instagram copies (720 to 1440 px) from `assets-src/photos/`. To upgrade one, add the original and swap `from` for `file`.
 
 ## Add a film
 

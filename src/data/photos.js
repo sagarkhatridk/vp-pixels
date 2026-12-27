@@ -2,6 +2,7 @@
 //
 // id     name used across the site and in public/photos
 // file   the full-size original in assets-src/originals/photos. Without it, the picture is assets-src/photos/<id>.jpg
+// still  the original film in assets-src/originals/videos that the picture is a full-size frame of
 // from   the Instagram post it comes from, where there is no full-size original
 // in     one or more collection slugs from collections.js, separated by spaces. The first is its home
 // alt    what the photograph shows (read by screen readers, shown in the viewer)
@@ -51,14 +52,14 @@ const work = [
   { id: 'pre-shallows', file: '_W2A0704.jpg', in: 'pre-wedding', alt: 'Couple in blue holding hands in shallow water below a rock face', focus: [0.5, 0.65] },
   { id: 'pre-beach', file: '_W2A0416.jpg', in: 'pre-wedding', alt: 'Couple running hand in hand along an empty beach', focus: [0.6, 0.55] },
   { id: 'pre-lake', file: '_W2A8699.jpg', in: 'pre-wedding', alt: 'Couple in silhouette looking out over a lake at sunset', focus: [0.28, 0.5] },
-  { id: 'pre-dress', from: 'DgmOCpBS8sh', in: 'pre-wedding', alt: 'Woman in a long red dress flying in the wind, man beside a white vintage car', focus: [0.5, 0.5] },
+  { id: 'pre-dress', still: 'PRE_WED_REEL.mp4', in: 'pre-wedding', alt: 'Woman in a long red dress flying in the wind, man beside a white vintage car', focus: [0.5, 0.5] },
   { id: 'pre-pavilion', from: 'DFPZ6okodXo', in: 'pre-wedding', alt: 'Woman turning in a green lehenga inside a pink lakeside pavilion', focus: [0.5, 0.5] },
   { id: 'pre-scarf', file: '320A2453-1.jpg', in: 'pre-wedding', alt: 'Couple in black sitting on white ground beside a bare tree, her long scarf lifted by the wind', focus: [0.5, 0.7] },
   { id: 'pre-dune', from: 'DFPZ6okodXo', in: 'pre-wedding', alt: 'Couple running hand in hand along a white ridge', focus: [0.44, 0.42] },
-  { id: 'pre-silhouette', from: 'DgmOCpBS8sh', in: 'pre-wedding', alt: 'Couple in silhouette against a low sun', focus: [0.47, 0.55] },
-  { id: 'pre-haveli', from: 'DgmOCpBS8sh', in: 'pre-wedding', alt: 'Woman spinning in a red lehenga in a painted courtyard, man watching from the balcony', focus: [0.47, 0.6] },
-  { id: 'pre-arch', from: 'DgmOCpBS8sh', in: 'pre-wedding', alt: 'Couple walking towards each other through a pink stone arch', focus: [0.5, 0.55] },
-  { id: 'pre-horse', from: 'DgmOCpBS8sh', in: 'pre-wedding', alt: 'Couple walking hand in hand with a brown and white horse', focus: [0.6, 0.4] },
+  { id: 'pre-silhouette', still: 'PRE_WED_REEL.mp4', in: 'pre-wedding', alt: 'Couple in silhouette against a low sun', focus: [0.47, 0.55] },
+  { id: 'pre-haveli', still: 'PRE_WED_REEL.mp4', in: 'pre-wedding', alt: 'Woman spinning in a red lehenga in a painted courtyard, man watching from the balcony', focus: [0.47, 0.6] },
+  { id: 'pre-arch', still: 'PRE_WED_REEL.mp4', in: 'pre-wedding', alt: 'Couple walking towards each other through a pink stone arch', focus: [0.5, 0.55] },
+  { id: 'pre-horse', still: 'PRE_WED_REEL.mp4', in: 'pre-wedding', alt: 'Couple walking hand in hand with a brown and white horse', focus: [0.6, 0.4] },
   { id: 'pre-swing', from: 'CmmKlNHDB7s', in: 'pre-wedding', alt: 'Man pushing a woman in white on a garden swing', focus: [0.4, 0.5] },
   { id: 'pre-raft', from: 'CmmKlNHDB7s', in: 'pre-wedding', alt: 'Couple lying on a wooden raft, seen from directly above', focus: [0.5, 0.5] },
   { id: 'pre-jaipur', from: 'CpN2ju-jqZw', in: 'pre-wedding', alt: 'Couple in black and red looking out from a sandstone fort', focus: [0.48, 0.4] },
@@ -77,9 +78,9 @@ const work = [
   { id: 'engagement-plates', file: '_W2A8384.jpg', in: 'engagements', alt: 'Couple in ivory in front of a wall of painted plates', focus: [0.5, 0.5] },
   { id: 'engagement-smile', file: '_W2A8410.jpg', in: 'engagements', alt: 'Couple in ivory laughing, her hennaed hand on his chest', focus: [0.5, 0.35] },
   { id: 'engagement-ring', file: '20240118143328__W2A3043.JPG', in: 'engagements', alt: 'Two rings held up between a couple against a bright window', focus: [0.5, 0.6] },
-  { id: 'engagement-laugh', from: 'DdqZqcaojCJ', in: 'engagements', alt: 'Two women in pink and a man in cream laughing in front of flowers', focus: [0.45, 0.35] },
-  { id: 'engagement-kiss', from: 'DdqZqcaojCJ', in: 'engagements', alt: 'Couple in pink and cream in front of dark leaves', focus: [0.6, 0.4] },
-  { id: 'engagement-hug', from: 'DdqZqcaojCJ', in: 'engagements', alt: 'Couple hugging as they arrive home', focus: [0.6, 0.45] },
+  { id: 'engagement-laugh', still: 'ROKA_REEL_FINAL.mp4', in: 'engagements', alt: 'Two women in pink and a man in cream laughing in front of flowers', focus: [0.45, 0.35] },
+  { id: 'engagement-kiss', still: 'ROKA_REEL_FINAL.mp4', in: 'engagements', alt: 'Couple in pink and cream in front of dark leaves', focus: [0.6, 0.4] },
+  { id: 'engagement-hug', still: 'ROKA_REEL_FINAL.mp4', in: 'engagements', alt: 'Couple hugging as they arrive home', focus: [0.6, 0.45] },
   { id: 'engagement-look', from: 'Dbuk-pbopQU', in: 'engagements portraits', alt: 'Woman in a silver gown looking into the camera', focus: [0.6, 0.4] },
   { id: 'engagement-garland', from: 'Dbuk-pbopQU', in: 'engagements', alt: 'Couple exchanging red and white garlands', focus: [0.5, 0.45] },
   { id: 'engagement-boxes', from: 'DJqR7-mPWfP', in: 'engagements', alt: 'Two rings in open boxes', focus: [0.6, 0.3] },

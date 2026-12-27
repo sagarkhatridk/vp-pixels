@@ -1,4 +1,28 @@
 {
+ "wedding-falling": {
+  "file": "_W2A1678.jpg",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(127 110 97)"
+ },
+ "wedding-leaves": {
+  "file": "_W2A3420.JPG",
+  "w": 6720,
+  "h": 4480,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(31 24 20)"
+ },
  "wedding-door": {
   "file": "_W2A9197.JPG",
   "w": 4480,
@@ -11,8 +35,20 @@
   ],
   "color": "rgb(140 130 128)"
  },
- "wedding-palms": {
-  "file": "_W2A9220.JPG",
+ "wedding-pink": {
+  "file": "DSC01832.JPG",
+  "w": 7008,
+  "h": 4672,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(89 31 42)"
+ },
+ "wedding-red-veil": {
+  "file": "_W2A3402.JPG",
   "w": 4480,
   "h": 6720,
   "widths": [
@@ -21,22 +57,10 @@
    1440,
    2200
   ],
-  "color": "rgb(168 150 137)"
+  "color": "rgb(82 42 42)"
  },
- "hours-sherwani": {
-  "file": "_W2A1425.JPG",
-  "w": 6720,
-  "h": 4480,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(43 37 33)"
- },
- "hours-table": {
-  "file": "_W2A1434.JPG",
+ "wedding-nath": {
+  "file": "_W2A1817.jpg",
   "w": 4480,
   "h": 6720,
   "widths": [
@@ -45,89 +69,7 @@
    1440,
    2200
   ],
-  "color": "rgb(61 57 53)"
- },
- "hours-turban": {
-  "file": "_W2A1447.JPG",
-  "w": 6720,
-  "h": 4480,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(46 38 35)"
- },
- "hours-groom": {
-  "file": "_W2A1459.JPG",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(59 50 47)"
- },
- "hours-lamp": {
-  "file": "_W2A1509.JPG",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(91 22 30)"
- },
- "hours-hand": {
-  "file": "_W2A1524.JPG",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(18 16 14)"
- },
- "hours-portrait": {
-  "file": "_W2A1535.JPG",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(27 26 24)"
- },
- "hours-garden": {
-  "file": "_W2A1547.JPG",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(70 65 54)"
- },
- "wedding-float": {
-  "w": 1440,
-  "h": 970,
-  "widths": [
-   480,
-   800,
-   1440
-  ],
-  "color": "rgb(75 69 82)"
+  "color": "rgb(157 125 119)"
  },
  "wedding-mirror": {
   "file": "20240202111353__W2A8250.JPG",
@@ -153,54 +95,6 @@
   ],
   "color": "rgb(32 32 32)"
  },
- "wedding-falling": {
-  "file": "_W2A1678.jpg",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(127 110 97)"
- },
- "wedding-nath": {
-  "file": "_W2A1817.jpg",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(157 125 119)"
- },
- "wedding-leaves": {
-  "file": "_W2A3420.JPG",
-  "w": 6720,
-  "h": 4480,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(31 24 20)"
- },
- "wedding-red-veil": {
-  "file": "_W2A3402.JPG",
-  "w": 4480,
-  "h": 6720,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(82 42 42)"
- },
  "wedding-corridor": {
   "file": "_W2A7573.jpg",
   "w": 6288,
@@ -213,8 +107,8 @@
   ],
   "color": "rgb(146 89 56)"
  },
- "wedding-sunlit": {
-  "file": "_W2A6858.jpg",
+ "wedding-palms": {
+  "file": "_W2A9220.JPG",
   "w": 4480,
   "h": 6720,
   "widths": [
@@ -223,7 +117,7 @@
    1440,
    2200
   ],
-  "color": "rgb(103 63 42)"
+  "color": "rgb(168 150 137)"
  },
  "wedding-stroll": {
   "file": "_W2A6839.jpg",
@@ -237,6 +131,28 @@
   ],
   "color": "rgb(124 85 73)"
  },
+ "wedding-float": {
+  "w": 1440,
+  "h": 970,
+  "widths": [
+   480,
+   800,
+   1440
+  ],
+  "color": "rgb(75 69 82)"
+ },
+ "wedding-sunlit": {
+  "file": "_W2A6858.jpg",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(103 63 42)"
+ },
  "wedding-forest": {
   "file": "_W2A8710.jpg",
   "w": 4480,
@@ -248,18 +164,6 @@
    2200
   ],
   "color": "rgb(53 50 49)"
- },
- "wedding-pink": {
-  "file": "DSC01832.JPG",
-  "w": 7008,
-  "h": 4672,
-  "widths": [
-   480,
-   800,
-   1440,
-   2200
-  ],
-  "color": "rgb(89 31 42)"
  },
  "wedding-flowers": {
   "w": 1440,
@@ -380,6 +284,102 @@
   ],
   "color": "rgb(152 121 112)"
  },
+ "hours-sherwani": {
+  "file": "_W2A1425.JPG",
+  "w": 6720,
+  "h": 4480,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(43 37 33)"
+ },
+ "hours-table": {
+  "file": "_W2A1434.JPG",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(61 57 53)"
+ },
+ "hours-turban": {
+  "file": "_W2A1447.JPG",
+  "w": 6720,
+  "h": 4480,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(46 38 35)"
+ },
+ "hours-groom": {
+  "file": "_W2A1459.JPG",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(59 50 47)"
+ },
+ "hours-lamp": {
+  "file": "_W2A1509.JPG",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(91 22 30)"
+ },
+ "hours-hand": {
+  "file": "_W2A1524.JPG",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(18 16 14)"
+ },
+ "hours-portrait": {
+  "file": "_W2A1535.JPG",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(27 26 24)"
+ },
+ "hours-garden": {
+  "file": "_W2A1547.JPG",
+  "w": 4480,
+  "h": 6720,
+  "widths": [
+   480,
+   800,
+   1440,
+   2200
+  ],
+  "color": "rgb(70 65 54)"
+ },
  "pre-white": {
   "file": "320A2431.jpg",
   "w": 4000,
@@ -465,14 +465,15 @@
   "color": "rgb(107 97 71)"
  },
  "pre-dress": {
-  "w": 1268,
-  "h": 712,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1268
+   1440,
+   1920
   ],
-  "color": "rgb(129 97 105)"
+  "color": "rgb(133 96 101)"
  },
  "pre-pavilion": {
   "w": 1256,
@@ -507,44 +508,48 @@
   "color": "rgb(166 168 172)"
  },
  "pre-silhouette": {
-  "w": 1268,
-  "h": 712,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1268
+   1440,
+   1920
   ],
-  "color": "rgb(117 101 86)"
+  "color": "rgb(127 109 91)"
  },
  "pre-haveli": {
-  "w": 1268,
-  "h": 712,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1268
+   1440,
+   1920
   ],
-  "color": "rgb(151 129 111)"
+  "color": "rgb(149 127 108)"
  },
  "pre-arch": {
-  "w": 1268,
-  "h": 712,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1268
+   1440,
+   1920
   ],
-  "color": "rgb(182 149 140)"
+  "color": "rgb(183 145 129)"
  },
  "pre-horse": {
-  "w": 1268,
-  "h": 712,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1268
+   1440,
+   1920
   ],
-  "color": "rgb(86 92 84)"
+  "color": "rgb(83 89 82)"
  },
  "pre-swing": {
   "w": 1062,
@@ -747,34 +752,37 @@
   "color": "rgb(128 124 109)"
  },
  "engagement-laugh": {
-  "w": 1262,
-  "h": 708,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1262
+   1440,
+   1920
   ],
-  "color": "rgb(145 121 120)"
+  "color": "rgb(146 124 123)"
  },
  "engagement-kiss": {
-  "w": 1262,
-  "h": 708,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1262
+   1440,
+   1920
   ],
-  "color": "rgb(57 49 39)"
+  "color": "rgb(57 49 38)"
  },
  "engagement-hug": {
-  "w": 1262,
-  "h": 708,
+  "w": 1920,
+  "h": 1080,
   "widths": [
    480,
    800,
-   1262
+   1440,
+   1920
   ],
-  "color": "rgb(146 107 94)"
+  "color": "rgb(146 107 93)"
  },
  "engagement-look": {
   "w": 1262,
@@ -1084,7 +1092,7 @@
    1440,
    1920
   ],
-  "color": "rgb(157 101 115)"
+  "color": "rgb(161 106 113)"
  },
  "film-jenish-maully": {
   "w": 1920,
@@ -1137,7 +1145,7 @@
    1440,
    1920
   ],
-  "color": "rgb(130 95 101)"
+  "color": "rgb(132 97 100)"
  },
  "film-sumeet-riya": {
   "w": 1254,

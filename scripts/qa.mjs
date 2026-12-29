@@ -114,6 +114,34 @@ if (part === 'flows') {
     }))
     const c = await b.newContext({ reducedMotion: 'reduce' }), p = await c.newPage(); await p.goto(U); await p.waitForTimeout(500); ok(!(await p.$('.hours .is-waiting')), 'story covered with reduced motion')
   }
+  const home = async () => { // the picture cards, the wall and the questions
+    await Promise.all([[1280, 800, 11], [390, 844, 7]].map(async ([width, height, n]) => {
+      const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); watch(p, `home ${width}`); await p.goto(U)
+      ok(await p.locator('.booked a').count() === 5 && await p.locator('.booked-more a').count() === 6, `services on the homepage at ${width}`)
+      const prints = p.locator('.row--wall .print:visible'); ok(await prints.count() === n, `wall shows ${await prints.count()} at ${width}`)
+      ok(await prints.evaluateAll((e) => { const rows = {}; e.forEach((x) => { const r = x.getBoundingClientRect(); (rows[Math.round(r.top)] ??= []).push(r) }); const w = e[0].parentElement.getBoundingClientRect(); return Object.values(rows).every((r) => Math.abs(r[0].left - w.left) < 2 && Math.abs(r.at(-1).right - w.right) < 2 && r.every((x) => Math.abs(x.height - r[0].height) < 2 && x.height < innerHeight * .8)) }), `wall rows do not line up at ${width}`)
+      const y = await prints.nth(1).evaluate((e) => { e.scrollIntoView({ block: 'center' }); return scrollY }); await prints.nth(1).click(); ok(await soon(p, () => document.querySelector('.viewer[open]')), `wall photo does not open at ${width}`)
+      await p.goBack(); ok(await soon(p, () => !document.querySelector('.viewer')), `Back does not close the wall photo at ${width}`); ok(Math.abs(await p.evaluate(() => scrollY) - y) < 60, `closing a wall photo moves the page at ${width}`)
+      await p.locator('.questions summary').nth(1).click(); ok(await p.locator('.questions details').nth(1).locator('p').isVisible(), `homepage question does not open at ${width}`)
+      await p.locator('.booked a').first().click(); ok(await soon(p, () => location.pathname.startsWith('/services/weddings')), `wedding card at ${width}`)
+    }))
+  }
+  const slide = async () => { // the enquiry card that slides in after the photo wall, once per visit
+    await Promise.all([[1280, 800], [390, 844]].map(async ([width, height]) => {
+      const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); watch(p, `slide-in ${width}`); await c.route('**://wa.me/**', (r) => r.fulfill({ body: 'stub' }))
+      const at = (id) => p.evaluate((id) => scrollTo(0, document.getElementById(id).getBoundingClientRect().top + scrollY - innerHeight * .3), id), card = () => soon(p, () => document.querySelector('.slide-in')), gone = async () => { await p.waitForTimeout(400); return !(await p.$('.slide-in')) }
+      await p.goto(U); await at('one'); ok(await gone(), `card shows too early at ${width}`)
+      await at('how'); ok(await card(), `card does not slide in at ${width}`); await p.waitForTimeout(600)
+      ok(await p.evaluate(() => { const r = document.querySelector('.slide-in').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && r.height < innerHeight * .4 && !document.activeElement.closest('.slide-in') }), `card too large, off screen or takes the focus at ${width}`)
+      await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await gone(), `card covers the footer at ${width}`); await at('how'); await card()
+      await p.click('.slide-in .choices-menu'); await p.click('.sheet button:has-text("Birthday")'); await p.fill('#slide-date', '2020-01-01'); await p.click('.slide-in .button'); ok(await p.$('.slide-in') && c.pages().length === 1, `card accepts a past date at ${width}`)
+      await p.fill('#slide-date', '2030-02-14'); const [pop] = await Promise.all([c.waitForEvent('page'), p.click('.slide-in .button')]); await pop.waitForURL('**wa.me**'); const text = new URL(pop.url()).searchParams.get('text'); ok(/For: Birthday/.test(text) && /14 February 2030/.test(text), `card message at ${width}: ${text}`); await pop.close()
+      ok(await gone(), `card stays after asking at ${width}`); await p.reload(); await at('how'); ok(await gone(), `card returns after asking at ${width}`)
+      const d = await b.newContext({ viewport: { width, height } }), k = await d.newPage(); await k.goto(U); const how = () => k.evaluate(() => scrollTo(0, document.getElementById('how').getBoundingClientRect().top + scrollY - 200))
+      await how(); await k.click('[aria-label="Close this question"]'); await k.reload(); await how(); await k.waitForTimeout(400); ok(!(await k.$('.slide-in')), `card returns after being closed at ${width}`)
+      const e = await b.newContext({ viewport: { width, height } }), m = await e.newPage(); await m.goto(`${U}/contact`); await m.waitForTimeout(300); await m.goto(U); await m.evaluate(() => scrollTo(0, document.getElementById('how').getBoundingClientRect().top + scrollY - 200)); await m.waitForTimeout(400); ok(!(await m.$('.slide-in')), `card shows after the enquiry page at ${width}`)
+    }))
+  }
   const share = async () => {
     const c = await b.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] }), p = await c.newPage(); watch(p, 'share')
     for (const r of ['/work/jenish-maully', '/services/weddings']) { await p.goto(U + r); await p.click('.share'); ok(await soon(p, () => document.querySelector('.share').textContent === 'Link copied'), `share on ${r}`); ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith(r), `wrong link copied on ${r}`) }
@@ -124,7 +152,7 @@ if (part === 'flows') {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await c.newPage(); watch(p, 'phone')
     await p.goto(U); ok(await soon(p, () => document.querySelector('.hero .button').getBoundingClientRect().bottom < innerHeight - 8), 'no enquiry button on the first screen')
     ok(await p.evaluate(() => { const m = document.querySelector('.header > .menu-button'), r = m.getBoundingClientRect(); return m.getAttribute('aria-label') === 'Menu' && r.width >= 44 && r.height >= 44 }), 'menu icon has no name or is too small'); await p.tap('.header > .menu-button'); await p.tap('.menu [aria-label="Close menu"]'); ok(!(await p.$('.menu[open]')), 'cross does not close the menu'); await p.tap('.header > .menu-button'); await p.tap('.menu a:has-text("Services")'); await p.waitForURL('**/services'); ok(!(await p.$('.menu[open]')), 'menu stayed open')
-    await p.goto(`${U}/services/pre-wedding`); await p.locator('.print').first().scrollIntoViewIfNeeded(); await p.locator('.print').first().tap(); await p.waitForSelector('.viewer[open]'); await p.waitForTimeout(600)
+    await p.goto(`${U}/services/pre-wedding`); await p.locator('.print').first().scrollIntoViewIfNeeded(); await p.locator('.print').first().tap(); await p.waitForSelector('.viewer[open]'); await p.waitForTimeout(300); await soon(p, () => !document.getAnimations().some((a) => a.effect.pseudoElement?.startsWith('::view-transition'))) // a swipe during the opening zoom may be ignored
     const cdp = await c.newCDPSession(p), touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y: 380 }] })
     await touch('touchStart', 320); for (const x of [280, 220, 150]) await touch('touchMove', x); await touch('touchEnd')
     ok(await soon(p, () => document.querySelector('.viewer-bar p span').textContent.startsWith('2 of')), 'swipe did not advance')
@@ -148,7 +176,7 @@ if (part === 'flows') {
     await p.evaluate(() => scrollTo(0, 1200)); ok(await bar(true), 'action bar hidden'); ok(/for=pre-wedding/.test(await p.getAttribute('.actionbar a', 'href')), 'action bar forgets the service')
     await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); ok(await bar(false), 'action bar covers the footer')
   }
-  await Promise.all([film(), photos(), form()]); await Promise.all([small(), phone(), hero(), story(), share()])
+  await Promise.all([film(), photos(), form()]); await Promise.all([small(), phone(), hero(), share()]); await Promise.all([story(), home()]); await slide()
 }
 if (part === 'fallback') {
   const noJs = async () => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); for (const r of routes.slice(0, -1)) { await p.goto(U + r); ok((await p.innerText('main')).length > 80, `${r} empty without JavaScript`) } }

@@ -17,7 +17,7 @@ for (const p of photos) {
   for (const s of p.in.split(' ').filter(Boolean)) if (!slugs.includes(s)) bad.push(`photo "${p.id}" is in "${s}", which is not a collection`)
 }
 for (const c of collections) {
-  for (const id of [c.cover, c.photo].filter(Boolean)) if (!ids.has(id)) bad.push(`collection "${c.slug}" uses photo "${id}", which does not exist`)
+  for (const id of [c.cover, c.photo, c.card].filter(Boolean)) if (!ids.has(id)) bad.push(`collection "${c.slug}" uses photo "${id}", which does not exist`)
   if (c.film && !filmIds.has(c.film)) bad.push(`collection "${c.slug}" uses film "${c.film}", which does not exist`)
 }
 for (const c of galleries) if (photos.filter((p) => p.in.split(' ').includes(c.slug)).length < 4) bad.push(`collection "${c.slug}" needs at least 4 photos`)

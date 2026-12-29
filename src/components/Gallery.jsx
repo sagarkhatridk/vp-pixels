@@ -6,11 +6,13 @@ import Photo from './Photo.jsx'
 import { reducedMotion } from './Bits.jsx'
 
 const SIZES = { full: '(min-width: 1500px) 1400px, 94vw', pair: '(min-width: 760px) 60vw, 94vw', left: '(min-width: 760px) 42vw, 80vw' }
+const wallSize = (p) => `(min-width: 760px) ${Math.round(ratio(p) * 26)}vw, ${ratio(p) > 1.6 ? 94 : ratio(p) > 1 ? 64 : 48}vw`
 
 // Editorial gallery plus full-screen viewer. The open photo lives in the address (?photo=), so the phone's
 // Back button closes the viewer and any photograph can be shared as a link.
-export default function Gallery({ photos, first }) {
-  const rows = useMemo(() => compose(photos), [photos])
+// wall: keep the given order and pack the photographs edge to edge in rows of equal height.
+export default function Gallery({ photos, first, wall }) {
+  const rows = useMemo(() => (wall ? [{ kind: 'wall', items: photos }] : compose(photos)), [photos, wall])
   const order = useMemo(() => rows.flatMap((r) => r.items), [rows])
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -45,7 +47,7 @@ export default function Gallery({ photos, first }) {
         <div className={`row row--${row.kind}`} key={row.items[0].id}>
           {row.items.map((p) => (
             <button type="button" className={`print ${ratio(p) >= 1.2 ? 'is-wide' : ''}`} key={p.id} ref={(el) => { thumbs.current[p.id] = el }} style={{ '--ar': ratio(p) }} onClick={() => show(p.id)} aria-label={`Open larger: ${p.alt}`}>
-              <Photo photo={p} alt="" sizes={SIZES[row.kind]} eager={first && i === 0} priority={first && i === 0 ? 'high' : undefined} />
+              <Photo photo={p} alt="" sizes={wall ? wallSize(p) : SIZES[row.kind]} eager={first && i === 0} priority={first && i === 0 ? 'high' : undefined} />
             </button>
           ))}
         </div>

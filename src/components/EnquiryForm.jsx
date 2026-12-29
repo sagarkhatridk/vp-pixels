@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { collections, groups } from '../data/collections.js'
+import { collections } from '../data/collections.js'
 import { site, whatsappLink } from '../data/site.js'
-import { Cross } from './Bits.jsx'
-
-const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) }
-const nice = (iso) => new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+import { nice, openWhatsApp, setAsked, today } from '../lib/enquiry.js'
+import Occasion from './Occasion.jsx'
 
 const rules = {
   type: (v) => (!v ? 'Choose the occasion.' : ''),
@@ -31,10 +29,10 @@ export default function EnquiryForm({ onValues }) {
   const [errors, setErrors] = useState({})
   const [text, setText] = useState('')
   const [copied, setCopied] = useState('')
-  const form = useRef(null), sheet = useRef(null), opener = useRef(null), next = useRef(null)
+  const form = useRef(null), next = useRef(null)
   const [min, setMin] = useState()
   useEffect(() => {
-    setMin(today())
+    setAsked(); setMin(today())
     const c = collections.find((s) => s.slug === params.get('for'))
     const date = /^\d{4}-\d\d-\d\d$/.test(params.get('date')) ? params.get('date') : ''
     if (c || date) setValues((v) => ({ ...v, type: v.type || c?.enquiry || '', date: v.date || date }))
@@ -47,8 +45,6 @@ export default function EnquiryForm({ onValues }) {
     setValues((v) => ({ ...v, [name]: value })); setText('')
     if (errors[name]) setErrors((x) => ({ ...x, [name]: rules[name]?.(value) }))
   }
-  const pick = (value) => { set({ target: { name: 'type', value } }); sheet.current.close(); opener.current.focus({ preventScroll: true }) }
-  const option = (t) => <button key={t} type="button" aria-pressed={values.type === t} onClick={() => pick(t)}>{t}</button>
   const submit = (e) => {
     e.preventDefault()
     const found = Object.fromEntries(Object.entries(rules).map(([k, f]) => [k, f(values[k])]).filter(([, m]) => m))
@@ -57,9 +53,7 @@ export default function EnquiryForm({ onValues }) {
     if (firstBad) { const el = form.current.elements[firstBad]; return (el.length ? [...el].find((x) => x.offsetParent) : el).focus() }
     const t = compose(values)
     setText(t); setCopied('')
-    // Instagram's and Facebook's own browsers block new windows, so there the page itself hands over to WhatsApp.
-    if (/Instagram|FBAN|FBAV/.test(navigator.userAgent)) location.href = whatsappLink(t)
-    else window.open(whatsappLink(t), '_blank', 'noopener')
+    openWhatsApp(t)
   }
   const copy = () => navigator.clipboard.writeText(text).then(() => setCopied('Copied.'), () => setCopied('Could not copy. Select the text above instead.'))
 
@@ -75,21 +69,7 @@ export default function EnquiryForm({ onValues }) {
       <fieldset className={`field choices ${errors.type ? 'has-error' : ''}`} aria-describedby={errors.type ? 'type-error' : undefined}>
         <legend id="type-label">What is the occasion?</legend>
         {/* Phones get a panel that slides up, wider screens get buttons. The stylesheet shows one and hides the other. */}
-        <button ref={opener} type="button" name="type" className="choices-menu" aria-haspopup="dialog" aria-labelledby="type-label type-value" aria-describedby={errors.type ? 'type-error' : undefined} onClick={() => sheet.current.showModal()}>
-          <span id="type-value">{values.type || 'Choose one'}</span>
-        </button>
-        <dialog ref={sheet} className="sheet" aria-labelledby="sheet-title" onClick={(e) => { if (e.target === e.currentTarget) sheet.current.close() }}>
-          <div className="sheet-in">
-            <div className="sheet-top"><h2 id="sheet-title">What is the occasion?</h2><button type="button" className="icon-button" aria-label="Close" onClick={() => sheet.current.close()}><Cross /></button></div>
-            {groups.map((g) => (
-              <div key={g.id} role="group" aria-labelledby={`sheet-${g.id}`}>
-                <h3 id={`sheet-${g.id}`}>{g.name}</h3>
-                <div className="sheet-options">{g.services.map((c) => option(c.enquiry))}</div>
-              </div>
-            ))}
-            <div className="sheet-options">{option('Something else')}</div>
-          </div>
-        </dialog>
+        <Occasion name="type" value={values.type} onPick={(value) => set({ target: { name: 'type', value } })} labelledBy="type-label" describedBy={errors.type ? 'type-error' : undefined} />
         <div className="choices-buttons">{[...collections.map((c) => c.enquiry), 'Something else'].map((t) => (
           <label key={t}><input type="radio" name="type" value={t} checked={values.type === t} onChange={set} /><span>{t}</span></label>
         ))}</div>

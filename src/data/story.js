@@ -10,6 +10,9 @@ export const hours = {
 }
 
 // Reasons to choose the studio. Each one must link to something on this site that proves it.
+// The photographs on the homepage wall, in order. Full-size originals only, and none that the page already shows.
+export const wall = ['engagement-close', 'wedding-pink', 'wedding-falling', 'wedding-nath', 'pre-haveli', 'wedding-forest', 'engagement-henna', 'engagement-plates', 'pre-lake', 'wedding-sunlit', 'wedding-red-veil']
+
 export const reasons = [
   { title: 'One studio, start to finish', text: 'The studio that photographs and films your day also edits it and designs the pages.', to: ['/work/jenish-maully', 'One occasion, four ways'] },
   { title: 'You see whole jobs', text: 'A portfolio can hide a weak day. We keep each project together so you can judge all of it.', to: ['/work', 'All projects'] },

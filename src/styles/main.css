@@ -163,6 +163,8 @@ button { cursor: pointer; }
   .lenses { display: flex; gap: .9rem; overflow-x: auto; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); }
   .lenses li { flex: 0 0 66vw; grid-template-columns: none; align-content: start; scroll-snap-align: start; } .lenses figure { aspect-ratio: 1; } .lens-size { font-size: 2.5rem; }
   .lenses h3 + p { font-size: 1rem; line-height: 1.4; } .kit > div { padding: .8rem 0; } }
+/* On the homepage the lenses are a summary; the words are on How we work. */
+.kit-brief .lenses figure { aspect-ratio: 3 / 2; } .kit-brief .lenses h3 ~ p { display: none; }
 @media (min-width: 600px) { .kit > div { grid-template-columns: 16rem 1fr; } }
 .full { margin: var(--space) calc(var(--gut) * -1) 0; } .full + .section--in { padding-top: var(--space); }
 
@@ -178,12 +180,27 @@ button { cursor: pointer; }
   @keyframes settle { from { transform: scale(1.12); } }
 }
 
-.index { display: grid; gap: 2.25rem 2rem; }
-.index h3 { color: var(--mute); font-weight: 500; padding-bottom: .6rem; }
-.index li { border-top: 1px solid var(--line); }
-.index a { display: flex; align-items: center; min-height: 3.25rem; font-size: 1.25rem; letter-spacing: -.01em; transition: padding .3s var(--ease); }
-@media (hover: hover) { .index a:hover { padding-left: .6rem; } }
-@media (min-width: 640px) { .index { grid-template-columns: repeat(3, minmax(0, 1fr)); } .index a { font-size: 1.1875rem; } }
+/* What we are booked for: the occasion people ask for most is the large one */
+.booked { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem .75rem; }
+.booked li:first-child { grid-column: 1 / -1; }
+.booked a { display: flex; flex-direction: column; height: 100%; }
+.booked-view { position: relative; display: block; flex: 1; aspect-ratio: 4 / 5; overflow: hidden; }
+.booked li:first-child .booked-view { aspect-ratio: 5 / 4; }
+.booked .photo img { transition: scale .6s var(--ease); }
+.booked strong { padding-top: .7rem; font-stretch: 112%; font-weight: 500; font-size: 1.1875rem; line-height: 1.25; letter-spacing: -.02em; text-decoration: underline transparent 1px; text-underline-offset: .25em; }
+.booked a:hover strong { text-decoration-color: currentColor; }
+@media (hover: hover) { .motion .booked a:hover img { scale: 1.03; } }
+.booked-more { display: grid; grid-template-columns: 1fr 1fr; column-gap: .75rem; margin-top: 1.75rem; }
+.booked-more li { border-top: 1px solid var(--line); }
+.booked-more a { display: flex; align-items: center; min-height: 3rem; font-size: 1.0625rem; }
+.booked-more a:hover { text-decoration: underline; text-underline-offset: .3em; }
+@media (min-width: 760px) {
+  .booked { grid-template-columns: 2.08fr 1fr 1fr; gap: 1.75rem clamp(1rem, 2.2vw, 2.25rem); }
+  .booked li:first-child { grid-column: 1; grid-row: 1 / span 2; } .booked li:first-child .booked-view { aspect-ratio: auto; }
+  .booked li:first-child strong { font-size: clamp(1.375rem, 1.9vw, 1.875rem); }
+  .booked-more { grid-template-columns: repeat(6, auto); column-gap: clamp(1rem, 2.2vw, 2.25rem); margin-top: 2.25rem; }
+}
+
 .steps { counter-reset: s; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; gap: .3rem 0; padding: 1.35rem 0; border-top: 1px solid var(--line); }
 .steps li::before { content: counter(s); color: var(--mute); }
@@ -191,7 +208,6 @@ button { cursor: pointer; }
 .steps p { grid-column: 2; color: var(--mute); }
 @media (min-width: 700px) { .steps li { grid-template-columns: 3rem 10rem 1fr; } .steps p { grid-column: 3; } }
 
-@media (max-width: 639px) { .index ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; } .index a { font-size: 1.125rem; } }
 
 /* --- Craft */
 .annotated figure { position: relative; margin-inline: calc(var(--gut) * -1); }
@@ -324,6 +340,10 @@ h2 + .gallery { margin-top: clamp(1.5rem, 3vw, 3rem); }
 .row--left { padding-right: 45%; }
 .album-pages .print { box-shadow: inset 0 0 0 1px var(--line); }
 .album-pages .print::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--line); }
+/* The wall: widths follow each picture's shape, so every row fills the line at one height. Sizes in vw keep the rows the same at any width. */
+.row--wall { --h: 40vw; flex-wrap: wrap; gap: .5rem; } .row--wall > .print { flex: var(--ar) 1 calc(var(--ar) * var(--h)); }
+@media (max-width: 759px) { .row--wall > :nth-child(n + 8) { display: none; } #equipment + .lede { display: none; } }
+@media (min-width: 760px) { .row--wall { --h: 21vw; gap: clamp(.6rem, 1vw, 1rem); } }
 @media (min-width: 760px) { .album-pages .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } .album-pages .row { display: contents; } }
 @media (max-width: 759px) {
   .row--left { padding-right: 16%; }
@@ -436,3 +456,17 @@ h2 + .gallery { margin-top: clamp(1.5rem, 3vw, 3rem); }
 @media (max-width: 759px) { .steps li { grid-template-columns: 1.75rem 5.5rem 1fr; padding: .9rem 0; } .steps p { grid-column: 3; } .steps h3 { font-size: 1.125rem; } .ways > :not(:first-child) .film-card-text span { display: none; } #why + .lede { display: none; } .footer-grid { row-gap: 1.5rem; } .footer-studio { grid-column: auto; } .footer-services { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* A short enquiry that slides in once per visit. On a phone it takes the place of the action bar. */
+.slide-in { position: fixed; z-index: 35; inset: auto 0 0; padding: .4rem var(--gut) calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--box); }
+.slide-in form { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.slide-in form > div { min-width: 0; }
+.slide-label { display: block; margin-bottom: .3rem; font-size: 1rem; color: var(--mute); }
+.slide-in .choices-menu { display: block; min-height: 3rem; padding: .5rem 2.25rem .5rem .8rem; font-size: 1rem; line-height: 1.2; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='white' stroke-width='1.5'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E") right .8rem center / .8rem no-repeat; }
+.slide-in input { width: 100%; min-height: 3rem; padding: .5rem .8rem; font-size: 1rem; border: 1px solid var(--box); border-radius: 0; background: var(--bg); color: var(--fg); color-scheme: dark; }
+.slide-in .button { grid-column: 1 / -1; min-height: 3rem; }
+.motion .slide-in { animation: sheet-up .45s var(--ease); }
+@media (min-width: 820px) { .slide-in { inset: auto 1.5rem 1.5rem auto; width: 25rem; padding: .75rem 1.5rem 1.5rem; border: 1px solid var(--box); } }
+@media (min-width: 760px) { .sheet { width: 34rem; margin: auto; } .sheet-in { padding: 1rem 1.75rem 1.75rem; } }
+body:has(.slide-in) .actionbar { visibility: hidden; }
+@media (max-width: 359px) { .slide-in form { gap: .6rem; } .slide-in :is(input, .choices-menu) { padding-inline: .45rem; } .slide-in .choices-menu { padding-right: 1.6rem; background-position: right .5rem center; } }

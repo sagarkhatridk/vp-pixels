@@ -2,15 +2,20 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Photo from '../components/Photo.jsx'
 import { FilmCard, HeroFilm, Upright } from '../components/Film.jsx'
+import Gallery from '../components/Gallery.jsx'
+import { Questions } from '../components/Bits.jsx'
+import SlideIn from '../components/SlideIn.jsx'
 import { Equipment, equipmentNote } from '../components/Equipment.jsx'
 import { ProjectCard } from '../components/Project.jsx'
-import { groups, servicePath } from '../data/collections.js'
+import { collections, servicePath } from '../data/collections.js'
 import { projects } from '../data/projects.js'
 import { steps } from '../data/studio.js'
-import { hours, reasons } from '../data/story.js'
-import { site } from '../data/site.js'
+import { hours, reasons, wall } from '../data/story.js'
+import { site, whatsappLink, enquiryText } from '../data/site.js'
 import { getFilm, getPhoto, ratio } from '../lib/photos.js'
 import { useReveal } from '../lib/reveal.js'
+
+const pictured = collections.filter((c) => c.card), favourites = wall.map(getPhoto)
 
 const Frame = ({ f, sizes }) => (
   <figure className="frame" style={{ '--ar': ratio(getPhoto(f.photo)) }}>
@@ -20,10 +25,10 @@ const Frame = ({ f, sizes }) => (
 )
 
 // Each section answers the next question a client has: who are you, do you do my kind of job, how closely do you look,
-// what would I get, how does it go, what do you work with, why you. The footer then asks for the date.
+// what would I get, are the pictures good, how does it go, what do you work with, why you, what else should I know. The footer then asks for the date.
 export default function Home() {
   const [first, ...rest] = hours.frames
-  const story = useRef(null)
+  const story = useRef(null), seen = useRef(null)
   useReveal(story, '.frame')
   const others = ['sumeet-riya', 'vijay-minakshi', 'rahul-daksha'].map((s) => projects.find((p) => p.slug === s))
   return (
@@ -38,13 +43,12 @@ export default function Home() {
         <HeroFilm />
       </section>
 
-      <section className="section split" aria-labelledby="do">
-        <div><h2 id="do">What we are booked for</h2><p className="mute">Photographs, a film or both, for any of these.</p></div>
-        <div className="index">
-          {groups.map((g) => (
-            <div key={g.id}><h3>{g.name}</h3><ul>{g.services.map((c) => <li key={c.slug}><Link to={servicePath(c)}>{c.name}</Link></li>)}</ul></div>
-          ))}
-        </div>
+      <section className="section" aria-labelledby="do">
+        <div className="head"><h2 id="do">What we are booked for</h2><p className="lede">Photographs, a film or both, for any of these.</p></div>
+        <ul className="booked">{pictured.map((c, i) => (
+          <li key={c.slug}><Link to={servicePath(c)}><span className="booked-view"><Photo photo={{ ...getPhoto(c.card), ...(c.cardFocus && { focus: c.cardFocus }) }} alt="" cover sizes={i ? '(min-width: 760px) 24vw, 46vw' : '(min-width: 760px) 48vw, 100vw'} /></span><strong>{c.name}</strong></Link></li>
+        ))}</ul>
+        <ul className="booked-more" aria-label="We also cover">{collections.filter((c) => !c.card).map((c) => <li key={c.slug}><Link to={servicePath(c)}>{c.name}</Link></li>)}</ul>
       </section>
 
       <section ref={story} className="hours dark" aria-labelledby="hours">
@@ -67,12 +71,17 @@ export default function Home() {
         </div>
       </section>
 
+      <section ref={seen} className="section" aria-labelledby="wall">
+        <div className="head"><h2 id="wall">Selected photographs</h2><p className="lede">Open any of them to see it full size.</p></div>
+        <Gallery wall photos={favourites} />
+      </section>
+
       <section className="section split" aria-labelledby="how">
         <div><h2 id="how">How a booking runs</h2><p className="mute">The same five stages every time.</p><Link className="text-link" to="/approach">How we work, prices and travel</Link></div>
         <ol className="steps">{steps.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.short}</p></li>)}</ol>
       </section>
 
-      <section className="section dark" aria-labelledby="equipment">
+      <section className="section dark kit-brief" aria-labelledby="equipment">
         <div className="head"><h2 id="equipment">Equipment and tools</h2><p className="lede">{equipmentNote}</p></div>
         <Equipment brief />
         <Link className="text-link" to="/approach#equipment">Every lens and tool</Link>
@@ -87,6 +96,12 @@ export default function Home() {
         <div className="head"><h2 id="more">More complete projects</h2><Link className="text-link" to="/work">See all the work</Link></div>
         <div className="projects projects--row projects--compact">{others.map((p) => <ProjectCard key={p.slug} project={p} sizes="(min-width: 760px) 32vw, 100vw" />)}</div>
       </section>
+
+      <section className="section split" aria-labelledby="ask">
+        <div><h2 id="ask">Before you book</h2><p className="mute">Something else on your mind?</p><a className="text-link" href={whatsappLink(enquiryText())}>Ask on WhatsApp</a></div>
+        <Questions />
+      </section>
+      <SlideIn after={seen} />
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { collections } from '../data/collections.js'
+import { packages, priceLabel } from '../data/packages.js'
 import { site, whatsappLink } from '../data/site.js'
 import { nice, openWhatsApp, setAsked, today } from '../lib/enquiry.js'
 import Occasion from './Occasion.jsx'
@@ -12,9 +13,10 @@ const rules = {
   name: (v) => (v.trim().length < 2 ? 'Enter your name.' : ''),
 }
 const NEEDS = ['Photographs', 'Film', 'Album']
+const packName = (p) => (p.price ? `${p.name}, ${priceLabel(p)}` : p.name)
 const compose = (v) => [
   'Hello VP PIXEL’S, I would like to enquire about a booking.', '',
-  `Name: ${v.name.trim()}`, `For: ${v.type}`, `Date: ${v.date ? nice(v.date) : 'Not decided yet'}`, `Place: ${v.place.trim()}`,
+  `Name: ${v.name.trim()}`, `For: ${v.type}`, ...(v.pack ? [`Package: ${packName(v.pack)}`] : []), `Date: ${v.date ? nice(v.date) : 'Not decided yet'}`, `Place: ${v.place.trim()}`,
   ...(v.needs.length ? [`Needed: ${v.needs.join(', ')}`] : []),
   ...(v.message.trim() ? ['', v.message.trim()] : []),
 ].join('\n')
@@ -24,7 +26,7 @@ const compose = (v) => [
 // onValues: told of every change, so the page around the form can follow it.
 export default function EnquiryForm({ onValues }) {
   const [params] = useSearchParams()
-  const [values, setValues] = useState({ name: '', type: '', date: '', place: '', message: '', needs: [] })
+  const [values, setValues] = useState({ name: '', type: '', date: '', place: '', message: '', needs: [], pack: null })
   const need = (n) => { setText(''); setValues((v) => ({ ...v, needs: NEEDS.filter((x) => (x === n ? !v.needs.includes(n) : v.needs.includes(x))) })) }
   const [errors, setErrors] = useState({})
   const [text, setText] = useState('')
@@ -35,14 +37,16 @@ export default function EnquiryForm({ onValues }) {
     setAsked(); setMin(today())
     const c = collections.find((s) => s.slug === params.get('for'))
     const date = /^\d{4}-\d\d-\d\d$/.test(params.get('date')) ? params.get('date') : ''
-    if (c || date) setValues((v) => ({ ...v, type: v.type || c?.enquiry || '', date: v.date || date }))
+    const pack = packages.find((p) => p.slug === params.get('package')) || null
+    if (c || date || pack) setValues((v) => ({ ...v, type: v.type || c?.enquiry || '', date: v.date || date, pack }))
   }, [params])
   useEffect(() => { if (text) next.current?.focus() }, [text])
   useEffect(() => onValues?.(values), [values, onValues])
 
   const set = (e) => {
     const { name, value } = e.target
-    setValues((v) => ({ ...v, [name]: value })); setText('')
+    // A fixed package belongs to one occasion, so choosing another occasion lets go of it.
+    setValues((v) => ({ ...v, [name]: value, ...(name === 'type' && v.pack?.price && value !== v.type && { pack: null }) })); setText('')
     if (errors[name]) setErrors((x) => ({ ...x, [name]: rules[name]?.(value) }))
   }
   const submit = (e) => {
@@ -66,6 +70,7 @@ export default function EnquiryForm({ onValues }) {
   )
   return (
     <form ref={form} className="enquiry" onSubmit={submit} noValidate>
+      {values.pack && <p className="chosen"><span>Package: <strong>{packName(values.pack)}</strong></span><button type="button" className="text-link" onClick={() => { setText(''); setValues((v) => ({ ...v, pack: null })) }}>Remove</button></p>}
       <fieldset className={`field choices ${errors.type ? 'has-error' : ''}`} aria-describedby={errors.type ? 'type-error' : undefined}>
         <legend id="type-label">What is the occasion?</legend>
         {/* Phones get a panel that slides up, wider screens get buttons. The stylesheet shows one and hides the other. */}

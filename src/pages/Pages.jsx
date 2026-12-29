@@ -44,7 +44,7 @@ export function Contact() {
         <ol className="next-steps">
           <li>Your details open in WhatsApp, written out as a message. You press send.</li>
           <li>We tell you whether the date is free and ask about the coverage you need.</li>
-          <li>You get a quote for that coverage.</li>
+          <li>We confirm the package, or quote for your own plan.</li>
         </ol>
         <ul className="contact-list">
           <li><a href={whatsappLink(enquiryText())}><span>WhatsApp</span>{site.phoneLabel}</a></li>

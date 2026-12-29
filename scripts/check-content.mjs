@@ -6,6 +6,7 @@ import { albums } from '../src/data/albums.js'
 import { projects } from '../src/data/projects.js'
 import { craft } from '../src/data/studio.js'
 import { collections, galleries } from '../src/data/collections.js'
+import { packages } from '../src/data/packages.js'
 const built = JSON.parse(fs.readFileSync('src/data/photos.generated.json', 'utf8'))
 const bad = [], ids = new Set(), filmIds = new Set(films.map((f) => f.id)), slugs = collections.map((c) => c.slug)
 for (const p of photos) {
@@ -31,6 +32,7 @@ for (const p of projects) {
   for (const s of p.services) if (!galleries.some((c) => c.slug === s)) bad.push(`project "${p.slug}" is in service "${s}", which has no page`)
   if (p.album && !albums.some((a) => a.id === p.album)) bad.push(`project "${p.slug}" uses album "${p.album}", which does not exist`)
 }
+for (const p of packages) if (p.service && !slugs.includes(p.service)) bad.push(`package "${p.slug}" is in service "${p.service}", which does not exist`)
 for (const c of craft) if (!ids.has(c.photo)) bad.push(`craft note "${c.title}" uses photo "${c.photo}", which does not exist`)
 if (bad.length) { console.error(`Content problems:\n- ${bad.join('\n- ')}`); process.exit(1) }
 console.log(`Content OK: ${collections.length} services, ${photos.length} images, ${films.length} films, ${projects.length} projects`)

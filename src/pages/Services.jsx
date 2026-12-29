@@ -4,8 +4,10 @@ import Gallery from '../components/Gallery.jsx'
 import Photo from '../components/Photo.jsx'
 import { FilmCard } from '../components/Film.jsx'
 import { Share } from '../components/Bits.jsx'
+import Packages from '../components/Packages.jsx'
 import { ProjectCard } from '../components/Project.jsx'
 import { galleries, groups } from '../data/collections.js'
+import { packages } from '../data/packages.js'
 import { projectsFor } from '../data/projects.js'
 import { filmsIn, getPhoto, photosIn } from '../lib/photos.js'
 import { NotFound } from './Pages.jsx'
@@ -15,6 +17,7 @@ export function Services() {
     <div className="page">
       <h1>Services</h1>
       <p className="lede">Every service can be booked as photographs, a film or both. Album design can be added to any of them.</p>
+      <a className="text-link" href="#packages">Packages and prices</a>
       {groups.map((g) => (
         <section className="group" key={g.id} aria-labelledby={g.id}>
           <h2 id={g.id}>{g.name}</h2>
@@ -34,6 +37,10 @@ export function Services() {
           </ul>
         </section>
       ))}
+      <section className="section--in" aria-labelledby="packages">
+        <div className="head"><h2 id="packages">Packages and prices</h2><p className="lede">Four fixed prices, and a custom plan for everything else.</p></div>
+        <Packages />
+      </section>
     </div>
   )
 }
@@ -70,6 +77,10 @@ export function Service() {
           {['weddings', 'pre-wedding', 'engagements'].includes(slug) && <div><dt>Countdown or announcement</dt><dd>Pictures or a short clip to send out before the day.<br /><Link className="text-link" to="/work/rahul-daksha#album">See a countdown</Link></dd></div>}
         </dl>
       </section>
+      {packages.some((p) => p.service === slug) && <section className="section--in" aria-labelledby="price">
+        <div className="head"><h2 id="price">Package and price</h2><Link className="text-link" to="/services#packages">All packages</Link></div>
+        <Packages service={slug} />
+      </section>}
       {jobs.length > 0 && <section className="section--in" aria-labelledby="jobs"><div className="head"><h2 id="jobs">Complete projects</h2></div>
         <div className={`projects projects--${jobs.length >= 3 ? 'row' : 'two'}`}>{jobs.slice(0, 3).map((p) => <ProjectCard key={p.slug} project={p} sizes="(min-width: 760px) 46vw, 100vw" />)}</div></section>}
       {films.length > 0 && <section className="section--in" aria-labelledby="films"><div className="head"><h2 id="films">{jobs.length ? 'More films' : 'Films'}</h2></div>

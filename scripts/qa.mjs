@@ -82,6 +82,11 @@ if (part === 'flows') {
     ok(!/thank|received|sent!/i.test(await p.textContent('.handover')), 'claims to be sent')
     await p.goto(`${U}/services/maternity-baby`); await p.fill('#ask-date', '2099-12-05'); await p.click('.ask-date .button'); await p.waitForURL('**/contact?**')
     ok(await soon(p, () => document.querySelector('#date').value === '2099-12-05' && document.querySelector('input[value="Maternity or baby shoot"]').checked), 'date and service do not carry over')
+    await p.goto(`${U}/services`); ok(await p.locator('.packages > li').count() === 5, 'not five packages'); await p.click('.packages a[href*="package=baby-shower"]'); await p.waitForURL('**/contact?**')
+    ok(await p.isChecked('input[value="Maternity or baby shoot"]') && /Baby shower, ₹15,000/.test(await p.innerText('.chosen')), 'package not carried to the form')
+    await p.fill('#place', 'Ahmedabad'); await p.fill('#name', 'Test Person'); await p.click('.enquiry .button'); ok(/Package: Baby shower, ₹15,000/.test(await p.innerText('.handover pre')), 'package missing from the message')
+    await p.click('.choices-buttons label:has-text("Portrait session")'); ok(!(await p.$('.chosen')), 'package stays after changing the occasion')
+    await p.goto(`${U}/contact?package=custom`); await p.click('.choices-buttons label:has-text("Birthday")'); ok(/Custom/.test(await p.innerText('.chosen')), 'custom package lost'); await p.click('.chosen button'); ok(!(await p.$('.chosen')), 'package cannot be removed')
     await p.goto(`${U}/contact?date=nonsense`); ok(await p.inputValue('#date') === '', 'a bad date in the address is accepted')
     await p.goto(`${U}/services/haldi-sangeet`); ok(/haldi or sangeet/.test(decodeURIComponent(await p.getAttribute('.ask-date a', 'href'))), 'WhatsApp message does not name the service')
   }

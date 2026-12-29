@@ -17,5 +17,5 @@ export const reasons = [
   { title: 'One studio, start to finish', text: 'The studio that photographs and films your day also edits it and designs the pages.', to: ['/work/jenish-maully', 'One occasion, four ways'] },
   { title: 'You see whole jobs', text: 'A portfolio can hide a weak day. We keep each project together so you can judge all of it.', to: ['/work', 'All projects'] },
   { title: 'Dark rooms are not a problem', text: 'Much of an Indian wedding happens at night. We use the light that is there and shape the rest.', to: ['/work/hours-before', 'The hours before'] },
-  { title: 'A quote for your day, not a package', text: 'You tell us the events, the hours and what you want made. That is what we price.', to: ['/contact', 'Ask for a quote'] },
+  { title: 'You see the price first', text: 'Four packages have a fixed price. If none of them fits, tell us what you need and we quote for that.', to: ['/services#packages', 'Packages and prices'] },
 ]
